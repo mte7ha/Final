@@ -8,9 +8,9 @@ dependency.
 ## Start on XAMPP
 
 1. Put this project in `C:\xampp\htdocs\Final`, then start Apache and MySQL.
-2. For a **new, empty** database only, import `backend/config/schema.sql` in
-   phpMyAdmin. It deliberately recreates `iconics_db`; never run it against an
-   existing database. For an existing installation, back up `iconics_db` and
+2. Import `backend/config/schema.sql` in phpMyAdmin for a new database. It
+   creates `iconics_db` without dropping an existing database; it is not an
+   upgrade script. For an existing installation, back up `iconics_db` and
    apply `backend/config/migration_fraud_rebuild.sql` instead. Do not apply both.
 3. Check that `backend/config/database.php` matches the local MySQL account.
    The checked-in defaults are XAMPP's local `root` account with an empty

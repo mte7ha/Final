@@ -1,8 +1,7 @@
 -- ICONICS DATABASE SCHEMA
--- FIX: renamed database from `iconics` to `iconics_db` to match database.php connection string.
+-- Fresh database setup for the existing PHP endpoints.
 
-DROP DATABASE IF EXISTS iconics_db;
-CREATE DATABASE iconics_db;
+CREATE DATABASE IF NOT EXISTS iconics_db;
 USE iconics_db;
 
 
@@ -143,17 +142,17 @@ CREATE TABLE zone_market_rates (
 -- BLANTYRE ZONES (GPS VALIDATION)
 CREATE TABLE blantyre_zones (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    area_name VARCHAR(100) NOT NULL UNIQUE,
+    area_name VARCHAR(100) NOT NULL,
     latitude DECIMAL(10,7) NOT NULL,
     longitude DECIMAL(10,7) NOT NULL,
     radius_m INT NOT NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 0,
-    source VARCHAR(255) DEFAULT NULL
+    source VARCHAR(255) DEFAULT NULL,
+    UNIQUE KEY uq_blantyre_zones_area_name (area_name)
 );
 
 
 -- INDEXES (PERFORMANCE BOOST)
-CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_properties_area ON properties(area_name);
 CREATE INDEX idx_properties_agent ON properties(agent_id);
 CREATE INDEX idx_properties_image_hash ON properties(image_hash); -- FIX: speeds up duplicate scan

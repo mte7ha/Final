@@ -18,6 +18,8 @@ class AuthController
     public function register()
     {
         try {
+            Session::start();
+            $adminCreatingUser = Session::hasRole('admin');
             $input = json_decode(file_get_contents("php://input"), true);
 
             $name = $input['full_name'] ?? '';
@@ -28,8 +30,11 @@ class AuthController
             if (!$name || !$email || !$password) {
                 Response::error("All fields are required", 400);
             }
-            if (!in_array($role, ['agent', 'client'], true)) {
-                Response::error("Only agent and client accounts can be registered here", 400);
+            $allowedRoles = $adminCreatingUser
+                ? ['admin', 'agent', 'client']
+                : ['agent', 'client'];
+            if (!in_array($role, $allowedRoles, true)) {
+                Response::error("This account cannot register the requested role.", 403);
             }
 
             $passwordErrors = Validator::validatePassword($password);
@@ -47,9 +52,10 @@ class AuthController
                 Response::error("Registration failed", 500);
             }
 
-            Session::start();
-            Session::set("user_id", $userId);
-            Session::set("role", $role);
+            if (!$adminCreatingUser) {
+                Session::set("user_id", $userId);
+                Session::set("role", $role);
+            }
 
             Response::success([
                 "user" => [

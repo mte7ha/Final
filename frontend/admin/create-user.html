@@ -819,14 +819,7 @@
             submitText.textContent = 'Creating…';
 
             try {
-                // Calls auth.php register endpoint (same as the existing openCreateUserModal flow)
-                const response = await fetch('/api/auth.php?action=register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ full_name: fullName, email, password, role })
-                });
-
-                const data = await response.json();
+                const data = await Iconics.register({ full_name: fullName, email, password, role });
 
                 if (data.status === 'success') {
                     showAlert('User created successfully! Redirecting…', 'success');

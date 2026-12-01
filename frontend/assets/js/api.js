@@ -1,5 +1,4 @@
-// Point this to the folder containing your individual PHP files
-const API_BASE = "http://localhost/Final/backend/api";
+const API_BASE = new URL("../../../backend/api", document.currentScript.src).href;
 
 const Iconics = {
     async call(route, method = "POST", data = null) {
@@ -9,7 +8,7 @@ const Iconics = {
             const mainRoute = parts[0]; // "property" or "auth"
             const action = parts[1];    // "list_all", "stats", etc.
 
-            // Construct URL: http://localhost/Final/backend/api/property.php?action=list_all
+            // Resolve the existing PHP endpoint relative to the frontend script.
             let url = `${API_BASE}/${mainRoute}.php`;
             if (action) {
                 url += `?action=${action}`;

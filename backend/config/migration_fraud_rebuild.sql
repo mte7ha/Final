@@ -31,11 +31,9 @@ ALTER TABLE blantyre_zones
 ALTER TABLE zone_market_rates
     ADD COLUMN IF NOT EXISTS area_name VARCHAR(100) DEFAULT NULL,
     ADD COLUMN IF NOT EXISTS average_monthly_rent DECIMAL(12,2) DEFAULT NULL;
-UPDATE zone_market_rates SET area_name = city WHERE area_name IS NULL;
-ALTER TABLE zone_market_rates MODIFY avg_price DECIMAL(12,2) DEFAULT NULL;
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_blantyre_zones_area_name ON blantyre_zones(area_name);
-UPDATE blantyre_zones SET is_active = 0;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_zone_market_rate ON zone_market_rates(area_name, property_type);
 INSERT INTO blantyre_zones (area_name, latitude, longitude, radius_m, is_active, source)
 VALUES
     ('Nyambadwe', -15.7678010, 35.0319020, 3000, 1, 'OpenStreetMap residential polygon bounds; provisional radius'),

@@ -1022,20 +1022,10 @@
                         );
                     }
 
-                    const response = await fetch(
-                        'http://localhost/Final/backend/api/agent.php?action=verify',
-                        {
-                            method: 'POST',
-                            body: formData,
-                            credentials: 'include'
-                        }
-                    );
+                    const result = await Iconics.call('agent/verify', 'POST', formData);
 
-                    const result =
-                        await response.json();
-
-                    if (!response.ok || result.status !== 'success') {
-                        throw new Error(result.message || `Verification request failed (${response.status}).`);
+                    if (result.status !== 'success') {
+                        throw new Error(result.message || 'The verification request could not be completed.');
                     }
 
                     const data = result.data;

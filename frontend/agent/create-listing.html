@@ -891,12 +891,7 @@
         document.getElementById('area_name').addEventListener('change', updateSteps);
         document.getElementById('property_image').addEventListener('change', updateSteps);
 
-        /* ── Form submission ──
-           FIX: The original code passed FormData through Iconics.call() which
-           JSON.stringify()-ed it, destroying the file payload and sending an
-           empty object. Property creation requires multipart/form-data so the
-           PHP backend can read $_FILES and $_POST. We now use a raw fetch()
-           with FormData directly — same endpoint, same credentials flag. ── */
+        /* ── Form submission ── */
         document.getElementById('listing-form').addEventListener('submit', async function (e) {
             e.preventDefault();
             const submitBtn = document.getElementById('submit-btn');
@@ -909,25 +904,9 @@
                 const formData = new FormData(this);
 
 
-                const res = await fetch(
-                    'http://localhost/Final/backend/api/property.php?action=create',
-                    {
-                        method: 'POST',
-                        body: formData,
-                        credentials: 'include'
-                    }
-                );
+                const result = await Iconics.call('property/create', 'POST', formData);
 
-                const contentType = res.headers.get('content-type');
-                if (!contentType || !contentType.includes('application/json')) {
-                    const text = await res.text();
-                    console.error('Non-JSON response:', text);
-                    throw new Error('Server returned an invalid response. Check PHP error logs.');
-                }
-
-                const result = await res.json();
-
-                if (res.ok && result.status === 'success') {
+                if (result.status === 'success') {
                     statusMsg.className = 'status-message success';
                     const listingStatus = result.data.listing_status || 'pending';
                     const isApproved = listingStatus === 'approved';
@@ -943,7 +922,7 @@
                     statusMsg.appendChild(nextLink);
                 } else {
                     statusMsg.className = 'status-message error';
-                    statusMsg.textContent = `Could not submit the listing: ${result.message || `Server returned ${res.status}. Please check the form and try again.`} `;
+                    statusMsg.textContent = `Could not submit the listing: ${result.message || 'Please check the form and try again.'} `;
                     const retryLink = document.createElement('a');
                     retryLink.href = 'create-listing.html';
                     retryLink.className = 'flow-card-link';
